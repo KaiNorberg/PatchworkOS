@@ -110,7 +110,6 @@ int128_t __divti3(int128_t a, int128_t b)
 
 uint128_t __udivti3(uint128_t a, uint128_t b)
 {
-
     if ((int128_t)a >= 0 && (int128_t)b >= 0)
     {
         return (uint128_t)__divti3((int128_t)a, (int128_t)b);

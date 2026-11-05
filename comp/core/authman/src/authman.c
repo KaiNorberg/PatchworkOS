@@ -54,6 +54,8 @@ int main(int argc, char** argv)
         return EXIT_FAILURE;
     }
 
+    printf("authman: not implemented yet\n");
+
     /*gfx_t screen = GFX(address, width, height, pitch);
 
     gfx_pixel_t* backbuffer = malloc(height * pitch);
