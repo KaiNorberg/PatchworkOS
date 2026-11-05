@@ -24,7 +24,7 @@ $(TARGET): $(BOOT_BUILD)/boot.o
 	@echo "  LD    $@ (EFI)"
 	@$(LD) $(BOOT_LDFLAGS) $< -o $(BOOT_BUILD)/boot.so -lgnuefi -lefi
 	@echo "  OBJCOPY $@"
-	@objcopy -j .text -j .sdata -j .data -j .rodata -j .dynamic -j .dynsym  -j .rel -j .rela -j .rel.* -j .rela.* -j .reloc --target efi-app-x86_64 --subsystem=10 $(BOOT_BUILD)/boot.so $@
+	@objcopy -j .text -j .sdata -j .data -j .rodata -j .dynamic -j .dynsym  -j .rel -j .rela -j .rel.* -j .rela.* -j .reloc --output-target efi-app-x86_64 --subsystem=10 $(BOOT_BUILD)/boot.so $@
 	@rm -f $(BOOT_BUILD)/boot.so
 
 -include $(BOOT_BUILD)/boot.d
