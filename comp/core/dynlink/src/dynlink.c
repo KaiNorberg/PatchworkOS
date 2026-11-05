@@ -198,7 +198,7 @@ static void _dyn_fini_dso(dso_t* dso)
         {
             _dyn_fini_dso(dso->deps[i]);
         }
-    }   
+    }
 }
 
 static int _dyn_strcmp(const char* s1, const char* s2)
@@ -249,8 +249,9 @@ static void _dyn_parse_auxv(void* stack, dyn_info_t* info)
     uintptr_t argc = *p++;
     p += argc; // Skip argv pointers
     p++;       // Skip NULL terminator
-    
-    while (*p++); // Skip envp pointers and the NULL terminator
+
+    while (*p++)
+        ; // Skip envp pointers and the NULL terminator
 
     auxv_t* auxv = (auxv_t*)p;
     for (size_t i = 0; auxv[i].a_type != AT_NULL; i++)
@@ -1017,7 +1018,7 @@ HIDDEN void* _dyn_main(void* stack)
         return NULL;
     }
 
-    _dyn_init_freelist();    
+    _dyn_init_freelist();
 
     dso_t* mainDso = _dyn_load_elf(info.execFd, "main", true);
     if (mainDso == NULL)
@@ -1129,7 +1130,7 @@ __attribute__((visibility("default"))) void* dlopen(const char* filename, int fl
             return dso;
         }
     }
-    
+
     fd_t fd;
     status_t status = iowalk(FDCWD, FDROOT, filename, &fd);
     if (IS_ERR(status))

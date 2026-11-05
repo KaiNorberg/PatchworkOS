@@ -9,7 +9,8 @@
 
 #define INTERPRETER_BASE 0x700000000000
 
-static uint64_t setup_stack(void* stack, uint64_t stackSize, uint64_t stackVaddr, proc_args_t args, proc_envp_t envp, const auxv_t* auxv)
+static uint64_t setup_stack(void* stack, uint64_t stackSize, uint64_t stackVaddr, proc_args_t args, proc_envp_t envp,
+    const auxv_t* auxv)
 {
     size_t argc = 0;
     for (size_t i = 0; i < args.len; i++)
@@ -40,7 +41,10 @@ static uint64_t setup_stack(void* stack, uint64_t stackSize, uint64_t stackVaddr
     memcpy(strData, args.buf, args.len);
 
     uintptr_t* argv = malloc((argc + envc) * sizeof(uintptr_t));
-    if (argv == NULL) return 0;
+    if (argv == NULL)
+    {
+        return 0;
+    }
 
     uintptr_t* envv = argv + argc;
 
@@ -211,8 +215,8 @@ static status_t allocate_process_memory(fd_t cwd, fd_t root, size_t destSize, El
     return OK;
 }
 
-status_t proc_create(fd_t cwd, fd_t root, proc_args_t args, proc_envp_t envp, const proc_fd_t* fds, size_t count, prio_t priority,
-    proc_flags_t flags, fd_t* proc)
+status_t proc_create(fd_t cwd, fd_t root, proc_args_t args, proc_envp_t envp, const proc_fd_t* fds, size_t count,
+    prio_t priority, proc_flags_t flags, fd_t* proc)
 {
     UNUSED(flags); ///< @todo Handle flags within proc_create().
 

@@ -2,4 +2,4 @@
 
 extern char** environ;
 
-void _environ_set(char** envp); 
+void _environ_set(char** envp);

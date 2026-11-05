@@ -94,7 +94,7 @@ typedef struct proc_args
  * @struct proc_envp_t
  */
 typedef proc_args_t proc_envp_t;
- 
+
 /**
  * @brief Helper macro for creating a process arguments buffer.
  *
@@ -147,8 +147,8 @@ typedef proc_args_t proc_envp_t;
  * @param proc Optional output pointer for the proc directory of the child.
  * @return An appropriate status value.
  */
-status_t proc_create(fd_t cwd, fd_t root, proc_args_t args, proc_envp_t envp, const proc_fd_t* fds, size_t count, prio_t priority,
-    proc_flags_t flags, fd_t* proc);
+status_t proc_create(fd_t cwd, fd_t root, proc_args_t args, proc_envp_t envp, const proc_fd_t* fds, size_t count,
+    prio_t priority, proc_flags_t flags, fd_t* proc);
 
 /**
  * @brief System call to retrieve the current pid.

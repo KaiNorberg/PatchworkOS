@@ -178,7 +178,7 @@ int main(void)
     printf("init: init process started\n");
 
     environ = envp;
-    
+
     printf("init: binding sysfs to /sys within tmpfs\n");
     fd_t tmpfs;
     status_t status = iowalk(FDCWD, FDROOT, "/fs/tmpfs/clone:rwx", &tmpfs);

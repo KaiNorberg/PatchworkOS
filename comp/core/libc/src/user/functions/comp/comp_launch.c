@@ -151,8 +151,8 @@ status_t comp_launch(const char* name, const char* version, const comp_options_t
         fds[4].parent = opts->stderr;
         fds[4].child = FDERR;
     }
-    status = proc_create(root, root, (proc_args_t){.buf = launchPath, .len = launchPathLen}, PROC_ENVP_INHERIT, fds, opts != NULL ? 5 : 2,
-        PRIO_DEFAULT, PROC_DEFAULT, NULL);
+    status = proc_create(root, root, (proc_args_t){.buf = launchPath, .len = launchPathLen}, PROC_ENVP_INHERIT, fds,
+        opts != NULL ? 5 : 2, PRIO_DEFAULT, PROC_DEFAULT, NULL);
     if (IS_ERR(status))
     {
         _comp_error(&loader, "failed to spawn process for component %s", name);

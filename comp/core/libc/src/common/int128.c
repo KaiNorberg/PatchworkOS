@@ -107,3 +107,33 @@ int128_t __divti3(int128_t a, int128_t b)
 
     return (int128_t)uq * sign;
 }
+
+uint128_t __udivti3(uint128_t a, uint128_t b)
+{
+
+    if ((int128_t)a >= 0 && (int128_t)b >= 0)
+    {
+        return (uint128_t)__divti3((int128_t)a, (int128_t)b);
+    }
+
+    if (b > a)
+    {
+        return 0;
+    }
+
+    if ((int128_t)b < 0)
+    {
+        return 1;
+    }
+
+    uint128_t halfA = a >> 1;
+    uint128_t quotient = (uint128_t)__divti3((int128_t)halfA, (int128_t)b) << 1;
+
+    uint128_t remainder = a - quotient * b;
+    if (remainder >= b)
+    {
+        quotient++;
+    }
+
+    return quotient;
+}

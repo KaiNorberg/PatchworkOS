@@ -214,9 +214,9 @@ static status_t ioring_complete(irp_t* irp, void* _ptr)
 
     ioring_ctx_t* ctx = irp->ctx;
     ioring_commit_cqe(ctx, &irp->sqe, irp->status, irp->result);
-    
+
     if (IS_ERR(irp->status) && !(irp->sqe.flags & IOSQE_HARDLINK))
-    {        
+    {
         irp_t* next = irp_chain_next(irp);
         if (next != NULL)
         {
