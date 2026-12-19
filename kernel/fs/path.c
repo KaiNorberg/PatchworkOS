@@ -1,14 +1,17 @@
 #include <_libc/MAX_PATH.h>
 #include <ctype.h>
+#include <kernel/cpu/syscall.h>
 #include <kernel/fs/binding_table.h>
 #include <kernel/fs/path.h>
 
 #include <kernel/fs/dentry.h>
 #include <kernel/fs/file.h>
+#include <kernel/fs/file_table.h>
 #include <kernel/fs/vfs.h>
 #include <kernel/io/irp.h>
 #include <kernel/log/log.h>
 #include <kernel/log/panic.h>
+#include <kernel/mem/space.h>
 #include <kernel/proc/process.h>
 #include <kernel/sync/mutex.h>
 
@@ -612,9 +615,10 @@ status_t path_walk(irp_t* irp, path_state_t* state, size_t length)
     return path_walk_loop(irp, state);
 }
 
-status_t path_to_name(const path_t* path, char* pathname, size_t length)
+status_t path_to_name(const path_t* path, const path_t* root, char* pathname, size_t length)
 {
-    if (path == NULL || path->dentry == NULL || path->binding == NULL || pathname == NULL)
+    if (path == NULL || path->dentry == NULL || path->binding == NULL || root == NULL || root->dentry == NULL ||
+        root->binding == NULL || pathname == NULL || length == 0)
     {
         return ERR(VFS, INVAL);
     }
@@ -627,11 +631,16 @@ status_t path_to_name(const path_t* path, char* pathname, size_t length)
 
     while (true)
     {
+        if (dentry == root->dentry && mount == root->binding)
+        {
+            break;
+        }
+
         if (dentry == mount->source)
         {
             if (mount->parent == NULL)
             {
-                break;
+                return ERR(VFS, NOENT);
             }
 
             dentry = mount->target;
@@ -671,6 +680,57 @@ status_t path_to_name(const path_t* path, char* pathname, size_t length)
     size_t totalLen = (pathname + length - 1) - ptr;
     memmove((void*)pathname, ptr, totalLen + 1);
 
+    return OK;
+}
+
+SYSCALL_DEFINE(SYS_FD_PATH, fd_t root, fd_t cwd, char* buffer, size_t length)
+{
+    if (buffer == NULL || length == 0)
+    {
+        return ERR(VFS, INVAL);
+    }
+
+    process_t* process = process_current();
+
+    file_t* rootFile = file_table_get(&process->files, root);
+    if (rootFile == NULL)
+    {
+        return ERR(VFS, BADFD);
+    }
+    UNREF_DEFER(rootFile);
+
+    file_t* cwdFile = file_table_get(&process->files, cwd);
+    if (cwdFile == NULL)
+    {
+        return ERR(VFS, BADFD);
+    }
+    UNREF_DEFER(cwdFile);
+
+    char path[MAX_PATH];
+    status_t status = path_to_name(&cwdFile->path, &rootFile->path, path, sizeof(path));
+    if (IS_ERR(status))
+    {
+        return status;
+    }
+
+    size_t pathLen = strlen(path) + 1;
+    if (pathLen > length)
+    {
+        return ERR(VFS, NAMETOOLONG);
+    }
+
+    if (!space_check_access(&process->space, buffer, pathLen))
+    {
+        return ERR(MMU, FAULT);
+    }
+
+    status = space_copy_in(&process->space, buffer, path, pathLen);
+    if (IS_ERR(status))
+    {
+        return status;
+    }
+
+    *_result = pathLen;
     return OK;
 }
 

@@ -6,7 +6,12 @@ extern "C"
 {
 #endif
 
+#include "_libc/MAX_NAME.h"
+#include "_libc/MAX_PATH.h"
 #include "_libc/config.h"
+
+#define NAME_MAX (MAX_NAME - 1)
+#define PATH_MAX MAX_PATH
 
 /* TODO: Defined to 1 as multibyte characters are not supported yet. */
 #define MB_LEN_MAX 1

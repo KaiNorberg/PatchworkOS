@@ -28,7 +28,7 @@ TARGET = $(COMP_BIN_DIR)/$(COMP_NAME)
 $(TARGET): $(OBJ) $(COMP_DEP_BUILT)
 	$(MKCWD)
 	@echo "  LD    $@"
-	@$(CC) -nostdlib $(USER_CFLAGS) -o $@ $(CRT_START) $(OBJ) $(LDFLAGS) -lc -Wl,-dynamic-linker=/lib/dynlink.so $(CRT_END)
+	@$(CC) -nostdlib $(USER_CFLAGS) -Wl,-Bdynamic -o $@ $(CRT_START) $(OBJ) $(LDFLAGS) -lc -Wl,-dynamic-linker=/lib/dynlink.so $(CRT_END)
 STAGE_DEST = $(STAGE_DIR)/bin/
 endif
 

@@ -146,9 +146,9 @@ In this system one can consider binding a file to be nothing more than a conveni
 
 ### Standard Library
 
-The standard library (libc) is a superset of the ANSI C standard library, meaning that headers such as `<stdio.h>` and `<stdlib.h>` are included while POSIX headers such as `<unistd.h>` are generally not included, work is ongoing to integrate certain POSIX headers when they become needed.
+The standard library (libc) is a superset of the POSIX C standard library, meaning that headers such as `<stdio.h>` and `<stdlib.h>` or `<dirent.h>` are included however many files will be missing or incomplete, work is ongoing to integrate certain POSIX headers when they become needed.
 
-Instead, the `libc` directory provides a set of PatchworkOS-specific headers such as `<libc/io.h>` and `<libc/proc.h>`.
+The `libc` directory provides a set of PatchworkOS-specific headers such as `<libc/io.h>` and `<libc/proc.h>`.
 
 Overall, an attempt is made to reuse and integrate our extensions cleanly without duplicating the ANSI sections of the standard library, for example the C11 `<threads.h>` header provides threading with `<libc/proc.h>` intentionally mirroring its API.
 

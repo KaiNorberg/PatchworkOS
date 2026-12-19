@@ -19,7 +19,8 @@ define PORT_BUILD_CMD
 			-DPNG_SHARED=ON \
 			-DPNG_STATIC=ON \
 			-DPNG_TESTS=OFF \
-			-DPNG_TOOLS=OFF && \
+			-DPNG_TOOLS=OFF \
+			-DPNG_HAVE_LIBM_POW=1 && \
 		$(MAKE)
 endef
 

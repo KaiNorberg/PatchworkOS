@@ -8,12 +8,18 @@ extern "C"
 
 #include "_libc/NULL.h"
 #include "_libc/clock_t.h"
+#include "_libc/clockid_t.h"
 #include "_libc/config.h"
 #include "_libc/size_t.h"
 #include "_libc/time_t.h"
 #include "_libc/timespec.h"
 
 #define TIME_UTC 1
+
+#define CLOCK_REALTIME 0
+#define CLOCK_MONOTONIC 1
+#define CLOCK_PROCESS_CPUTIME_ID 2
+#define CLOCK_THREAD_CPUTIME_ID 3
 
 struct tm
 {
@@ -37,6 +43,8 @@ time_t mktime(struct tm* timeptr);
 time_t time(time_t* timer);
 
 int timespec_get(struct timespec* ts, int base);
+
+int clock_gettime(clockid_t clockId, struct timespec* tp);
 
 char* asctime(const struct tm* timeptr);
 

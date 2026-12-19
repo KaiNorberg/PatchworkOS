@@ -306,16 +306,18 @@ static inline void path_state_init(path_state_t* state, dentry_t* dentry, bindin
 status_t path_walk(irp_t* irp, path_state_t* state, size_t length);
 
 /**
- * @brief Convert a path to a pathname.
+ * @brief Convert a path to a pathname relative to a root path.
  *
- * The resulting pathname will be absolute.
+ * The resulting pathname will be absolute within the namespace of `root`, and `path` must be reachable from `root`
+ * through the dentry and binding hierarchy. Components above `root` are never included.
  *
  * @param path The path to convert.
+ * @param root The root path that bounds the pathname, must not be `NULL`.
  * @param pathname The output pathname.
- * @param length The length of the output pathname buffer.
+ * @param length The length of the output pathname buffer, must be greater than 0.
  * @return An appropriate status value.
  */
-status_t path_to_name(const path_t* path, char* pathname, size_t length);
+status_t path_to_name(const path_t* path, const path_t* root, char* pathname, size_t length);
 
 /**
  * @brief Convert a mode to a string representation.
