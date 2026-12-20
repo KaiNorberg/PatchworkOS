@@ -1,0 +1,56 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 25,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "release",
+            "displayName": "Release",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/tools/patchworkos-toolchain.cmake",
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "debug",
+            "displayName": "Debug",
+            "inherits": "release",
+            "binaryDir": "${sourceDir}/build-debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "PATCHWORK_OUTPUT_DIR": "${sourceDir}/bin-debug"
+            }
+        },
+        {
+            "name": "testing",
+            "displayName": "Debug + ACPICA tests",
+            "inherits": "debug",
+            "binaryDir": "${sourceDir}/build-testing",
+            "cacheVariables": {
+                "PATCHWORK_TESTING": "ON",
+                "PATCHWORK_QEMU_EXIT_ON_PANIC": "ON",
+                "PATCHWORK_QEMU_NOGRAPHIC": "ON",
+                "PATCHWORK_OUTPUT_DIR": "${sourceDir}/bin-testing"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "release",
+            "configurePreset": "release"
+        },
+        {
+            "name": "debug",
+            "configurePreset": "debug"
+        },
+        {
+            "name": "testing",
+            "configurePreset": "testing"
+        }
+    ]
+}

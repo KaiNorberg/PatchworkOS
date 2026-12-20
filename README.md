@@ -22,18 +22,22 @@
 
 ```bash
 # Install dependencies
-sudo dnf install clang lld make mtools qemu-system-x86 # For Fedora
-sudo apt install clang lld build-essential mtools qemu-system-x86 # For Debian/Ubuntu
+sudo dnf install clang lld llvm cmake ninja-build make mtools qemu-system-x86 acpica-tools python3 git # For Fedora
+sudo apt install clang lld llvm cmake ninja-build build-essential mtools qemu-system-x86 acpica-tools python3 git # For Debian/Ubuntu
 
 # Clone this repository, you can also use the green Code button at the top of the Github.
 git clone https://github.com/KaiNorberg/PatchworkOS
 cd PatchworkOS
 
-# Build (creates PatchworkOS.img in bin/)
-make all
+# Fetch the third-party dependencies into vendor/
+python3 tools/fetch_dependencies.py
+
+# Configure and build (creates PatchworkOS.img in bin/)
+cmake --preset release
+cmake --build --preset release
 
 # Run using QEMU
-make run
+cmake --build --preset release --target run
 ```
 
 ## Introduction
@@ -360,7 +364,7 @@ The `/dev/announce` file allows the kernel to provide userspace with a stream of
 
 > Details on this format can be found the <comp/core/kernel-headers/include/kernel/drivers/announce.h> file.
 
-When the module manager receives a massage like the one above, it will look inside the `/comp/.index/devices` directory, in which there are subdirectories named after each device type, in this case this would be the `/comp/.index/devices/PNP0303` directory. Inside that subdirectory is a series of symlinks to components that provide kernel modules that are able to handle that device type.
+When the module manager receives a massage like the one above, it will look inside the `/comp/.index/device` directory, in which there are subdirectories named after each device type, in this case this would be the `/comp/.index/device/PNP0303` directory. Inside that subdirectory is a series of symlinks to components that provide kernel modules that are able to handle that device type.
 
 Some modules may return a "DEFERRED" status, this would cause the module manager to defer the loading of that module and try again when any new device is attached.
 
@@ -381,21 +385,20 @@ Since kernel modules are just components, we must first create a new component. 
 
 This file specifies basic metadata about our component, most importantly that it provides a kernel module which the module manager can find at `mod/hello.ko` within our components directory.
 
-Now we can create a `hello.mk` file, in the same directory as the manifest file, to which we write the following code:
+Now we can create a `CMakeLists.txt` file, in the same directory as the manifest file, to which we write the following code:
 
-```bash
-COMP_NAME = hello
-COMP_VERSION = 1.0.0
-COMP_TYPE = module
-COMP_DEVICES = BOOT_ALWAYS
-
-include $(COMP_DIR)/Make.comp.defaults
-include $(COMP_DIR)/Make.comp.rules
+```cmake
+patchwork_component(
+    NAME hello
+    VERSION 1.0.0
+    TYPE module
+    DEVICES BOOT_ALWAYS
+)
 ```
 
-This `.mk` file describes our component to the build system, giving it its name, version, type and most importantly what devices it can handle. In this case we specify `BOOT_ALWAYS` which is a special device that the module manager will pretend was attached during boot, allowing modules that specify it to always be loaded.
+This file describes our component to the build system, giving it its name, version, type and most importantly what devices it can handle. In this case we specify `BOOT_ALWAYS` which is a special device that the module manager will pretend was attached during boot, allowing modules that specify it to always be loaded. 
 
-> Note that the `hello.mk` will cause the build system to create a symlink at `/comp/.index/devices/BOOT_ALWAYS/hello` pointing to our component at `/comp/hello/1.0.0`.
+> Note that the device list will cause the build system to create a symlink at `/comp/.index/device/BOOT_ALWAYS/hello` pointing to our component at `/comp/hello/1.0.0`.
 
 We are now able to write the actual module, we will create a `src` directory within `comp/hello` within which we create a `hello.c` file containing the included code:
 
@@ -427,10 +430,10 @@ The final directory structure should look something like this:
 │   │   ├── src
 │   │   │   └── hello.c
 │   │   ├── manifest.scon
-│   │   └── hello.mk
+│   │   └── CMakeLists.txt
 ```
 
-We can now run the `make all run` command and should see a "Hello, World!" message within the kernels logs during boot.
+We can now run `cmake --build --preset default --target run` and should see a "Hello, World!" message within the kernels logs during boot.
 
 If this didn't work, or bugs are encountered, please open an issue.
 
@@ -540,25 +543,29 @@ For more, check out the [documentation](https://kainorberg.github.io/PatchworkOS
 
 ```bash
 # Clean build files
-make clean
+rm -rf build build-debug build-testing bin bin-debug bin-testing
 
 # Build with debug mode enabled
-make all DEBUG=1
+cmake --preset debug
+cmake --build --preset debug
 
-# Build with debug mode enabled and testing enabled (you will need to have iasl installed)
-make all DEBUG=1 TESTING=1
+# Build with debug mode enabled and ACPICA testing enabled (requires iasl from acpica-tools)
+cmake --preset testing
+cmake --build --preset testing
 
-# Debug using qemu with one cpu and GDB
-make all run DEBUG=1 QEMU_CPUS=1 GDB=1
+# Debug using QEMU with one CPU and a GDB stub
+cmake --preset debug -DPATCHWORK_QEMU_CPUS=1 -DPATCHWORK_QEMU_GDB=ON
+cmake --build --preset debug --target run
 
-# Debug using qemu and exit on panic
-make all run DEBUG=1 QEMU_EXIT_ON_PANIC=1
+# Debug using QEMU and exit on panic
+cmake --preset debug -DPATCHWORK_QEMU_EXIT_ON_PANIC=ON
+cmake --build --preset debug --target run
 
 # Generate doxygen documentation
-make doxygen
+python3 tools/generate_docs.py
 
-# Create compile commands file
-make compile_commands
+# Use a local Reduct checkout instead of vendor/reduct
+cmake --preset debug -DPATCHWORK_REDUCT_SOURCE_DIR=$HOME/Projects/Reduct
 ```
 
 ### Repo Structure
@@ -593,7 +600,7 @@ menuentry "Patchwork OS" {
 
 Regenerate grub configuration using `sudo grub2-mkconfig -o /boot/grub2/grub.cfg`.
 
-Finally copy the generated `.img` file to your `/boot` directory, this can also be done with `make grub_loopback`.
+Finally copy the generated `.img` file to your `/boot` directory, this can also be done with `cmake --build --preset default --target grub_loopback`.
 
 You should now see a new entry in your GRUB boot menu allowing you to boot into the OS, like dual booting, but without the need to create a partition.
 

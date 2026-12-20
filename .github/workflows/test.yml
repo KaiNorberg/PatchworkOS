@@ -13,16 +13,26 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
-      with:
-        submodules: true
 
     - name: Install build dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y clang llvm build-essential qemu-system-x86 mtools iasl
+        sudo apt-get install -y clang lld llvm build-essential cmake ninja-build mtools qemu-system-x86 iasl python3
+
+    - name: Fetch third-party dependencies
+      run: python3 tools/fetch_dependencies.py
+
+    - name: Configure PatchworkOS
+      run: |
+        cmake -S . -B build -G Ninja \
+          -DCMAKE_TOOLCHAIN_FILE=tools/patchworkos-toolchain.cmake \
+          -DCMAKE_BUILD_TYPE=Debug \
+          -DPATCHWORK_TESTING=ON \
+          -DPATCHWORK_QEMU_EXIT_ON_PANIC=ON \
+          -DPATCHWORK_QEMU_NOGRAPHIC=ON
 
     - name: Build PatchworkOS
-      run: make all DEBUG=1 TESTING=1 QEMU_EXIT_ON_PANIC=1
+      run: cmake --build build -j"$(nproc)"
 
     - name: Inspect kernel ELF
       run: |
@@ -43,12 +53,12 @@ jobs:
     - name: Run PatchworkOS with QEMU
       id: qemu_test
       run: |
-        setsid make run DEBUG=1 TESTING=1 QEMU_EXIT_ON_PANIC=1 QEMU_NOGRAPHIC=1 &
+        setsid cmake --build build --target run &
         QEMU_PID=$!
         echo "QEMU process started with PID=$QEMU_PID"
         echo "QEMU_PID=$QEMU_PID" >> $GITHUB_OUTPUT
 
-        echo "Leting QEMU run for a bit..."
+        echo "Letting QEMU run for a bit..."
         sleep 120
 
         if ps -p $QEMU_PID > /dev/null
