@@ -46,6 +46,7 @@ typedef enum
     SYS_IORING_SETUP,
     SYS_IORING_TEARDOWN,
     SYS_IORING_ENTER,
+    SYS_FD_PATH,
     SYS_TOTAL_AMOUNT
 } syscall_number_t;
 

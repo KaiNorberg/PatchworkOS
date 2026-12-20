@@ -53,7 +53,9 @@ dkms.conf
 
 # Other
 bin
+bin-*/
 build
+build-*/
 .cache
 .xmake
 .vscode
@@ -67,6 +69,12 @@ vendor/acpica
 vendor/acpica_tests
 vendor/argon2
 vendor/gnu-efi
+vendor/reduct
+vendor/zlib
+vendor/libpng
+vendor/freetype
 vendor/doomgeneric
 vendor/lua
 temp.md
+__pycache__/
+*.pyc

@@ -22,6 +22,7 @@ extern "C"
 #include "_libc/time_t.h"
 #include "_libc/uint16_t.h"
 #include "_libc/uint8_t.h"
+#include "_libc/uintptr_t.h"
 
 /**
  * @brief Filesystem interface.
@@ -80,6 +81,20 @@ static inline status_t fdbind(fd_t root, fd_t target, fd_t source)
 static inline status_t fdunbind(fd_t root, fd_t target)
 {
     return syscall2(SYS_FD_UNBIND, NULL, root, target);
+}
+
+/**
+ * @brief System call for retrieving the absolute path of a file descriptor relative to a root.
+ *
+ * @param root The file descriptor to use as the root, or `FDROOT` for the standard root directory.
+ * @param cwd The file descriptor to retrieve the path of, or `FDCWD` for the current working directory.
+ * @param buffer The output buffer for the path, must be null terminated.
+ * @param length The length of the output buffer.
+ * @return An appropriate status value.
+ */
+static inline status_t fdpath(fd_t root, fd_t cwd, char* buffer, size_t length)
+{
+    return syscall4(SYS_FD_PATH, NULL, root, cwd, (uintptr_t)buffer, length);
 }
 
 typedef uint64_t file_volume_t; ///< File volume id type, uniquely identifies a filesystem volume.

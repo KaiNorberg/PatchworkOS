@@ -76,7 +76,7 @@
 #define __has_feature(x) 0
 #endif
 
-#if __has_feature(cxx_atomic)
+#if __has_feature(cxx_atomic) || __has_feature(c_atomic)
 #define __CLANG_ATOMICS
 #elif __GNUC_PREREQ__(4, 7)
 #define __GNUC_ATOMICS

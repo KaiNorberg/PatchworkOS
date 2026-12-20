@@ -52,7 +52,7 @@ static void* rsdp_locate(EFI_SYSTEM_TABLE* systemTable)
     void* rsdp = NULL;
     for (uint64_t i = 0; i < systemTable->NumberOfTableEntries; i++)
     {
-        if (CompareGuid(&systemTable->ConfigurationTable[i].VendorGuid, &acpi2TableGuid) == 0)
+        if (CompareGuid(&systemTable->ConfigurationTable[i].VendorGuid, &acpi2TableGuid))
         {
             if (CompareMem("RSD PTR ", systemTable->ConfigurationTable[i].VendorTable, 8) == 0)
             {
@@ -62,6 +62,7 @@ static void* rsdp_locate(EFI_SYSTEM_TABLE* systemTable)
                     rsdp = NULL;
                     continue;
                 }
+                break;
             }
         }
     }
@@ -76,11 +77,12 @@ static void* rsdp_locate(EFI_SYSTEM_TABLE* systemTable)
 
     for (uint64_t i = 0; i < systemTable->NumberOfTableEntries; i++)
     {
-        if (CompareGuid(&systemTable->ConfigurationTable[i].VendorGuid, &acpi1TableGuid) == 0)
+        if (CompareGuid(&systemTable->ConfigurationTable[i].VendorGuid, &acpi1TableGuid))
         {
             if (CompareMem("RSD PTR ", systemTable->ConfigurationTable[i].VendorTable, 8) == 0)
             {
                 rsdp = systemTable->ConfigurationTable[i].VendorTable;
+                break;
             }
         }
     }

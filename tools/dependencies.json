@@ -1,0 +1,26 @@
+{
+    "gnu-efi": {
+        "url": "https://github.com/ncroxon/gnu-efi.git",
+        "commit": "8a45cdb08cfb9653fc5a2fb659487d04a8af4f45"
+    },
+    "reduct": {
+        "url": "https://github.com/KaiNorberg/Reduct.git",
+        "commit": "54767e18aee0aa9896d69fde14b7f29b1cdb8ed0"
+    },
+    "zlib": {
+        "url": "https://github.com/madler/zlib.git",
+        "commit": "3a4e51569cbdf19726935cd308e69d395d051935"
+    },
+    "libpng": {
+        "url": "https://github.com/glennrp/libpng.git",
+        "commit": "cd08bc1a156bbea2a981977936c7405d985a06f6"
+    },
+    "freetype": {
+        "url": "https://gitlab.freedesktop.org/freetype/freetype.git",
+        "commit": "696b5265ec9a5c8015d5def6ad46b6472446b76a"
+    },
+    "acpica": {
+        "url": "https://github.com/KaiNorberg/acpica.git",
+        "commit": "57d5d11ae36463787af7690ed0d364066b198d5f"
+    }
+}

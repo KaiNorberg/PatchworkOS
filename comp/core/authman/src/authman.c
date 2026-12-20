@@ -1,8 +1,5 @@
 #include <libc/io.h>
 #include <libc/math.h>
-#include <libgfx/gfx.h>
-#include <libgui/cursor.h>
-#include <libgui/gui.h>
 #include <stdio.h>
 #include <time.h>
 
