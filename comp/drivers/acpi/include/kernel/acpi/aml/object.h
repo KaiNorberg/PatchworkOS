@@ -107,8 +107,8 @@ typedef enum
     /**
      * All data types that can contain named objects, packages contain unnamed objects only and are excluded.
      */
-    AML_NAMESPACES =
-        AML_DEVICE | AML_PROCESSOR | AML_METHOD | AML_THERMAL_ZONE | AML_POWER_RESOURCE | AML_PREDEFINED_SCOPE,
+    AML_NAMESPACES = AML_DEVICE | AML_PROCESSOR | AML_METHOD | AML_THERMAL_ZONE | AML_POWER_RESOURCE |
+        AML_PREDEFINED_SCOPE,
     /**
      * All data types.
      */

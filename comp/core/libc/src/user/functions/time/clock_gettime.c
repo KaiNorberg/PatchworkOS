@@ -16,39 +16,38 @@ int clock_gettime(clockid_t clockId, struct timespec* tp)
 
     switch (clockId)
     {
-        case CLOCK_MONOTONIC:
+    case CLOCK_MONOTONIC:
+    {
+        status = syscall0(SYS_PROGRAM_CLOCK, &value);
+        if (IS_ERR(status))
         {
-            // PatchworkOS's SYS_CLOCK reports nanoseconds since process creation.
-            status = syscall0(SYS_CLOCK, &value);
-            if (IS_ERR(status))
-            {
-                errno = status_to_errno(status);
-                return -1;
-            }
-
-            tp->tv_sec = (time_t)(value / CLOCKS_PER_SEC);
-            tp->tv_nsec = (long)(value % CLOCKS_PER_SEC);
-            return 0;
-        }
-
-        case CLOCK_REALTIME:
-        {
-            status = syscall0(SYS_TIME, &value);
-            if (IS_ERR(status))
-            {
-                errno = status_to_errno(status);
-                return -1;
-            }
-
-            tp->tv_sec = (time_t)value;
-            tp->tv_nsec = 0;
-            return 0;
-        }
-
-        default:
-        {
-            errno = EINVAL;
+            errno = status_to_errno(status);
             return -1;
         }
+
+        tp->tv_sec = (time_t)(value / CLOCKS_PER_SEC);
+        tp->tv_nsec = (long)(value % CLOCKS_PER_SEC);
+        return 0;
+    }
+
+    case CLOCK_REALTIME:
+    {
+        status = syscall0(SYS_PROGRAM_CLOCK, &value);
+        if (IS_ERR(status))
+        {
+            errno = status_to_errno(status);
+            return -1;
+        }
+
+        tp->tv_sec = (time_t)value;
+        tp->tv_nsec = 0;
+        return 0;
+    }
+
+    default:
+    {
+        errno = EINVAL;
+        return -1;
+    }
     }
 }

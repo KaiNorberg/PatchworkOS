@@ -148,9 +148,15 @@ void clock_wait(clock_t nanoseconds)
     }
 }
 
-SYSCALL_DEFINE(SYS_CLOCK)
+SYSCALL_DEFINE(SYS_PROGRAM_CLOCK)
 {
     *_result = clock_uptime() - process_current()->start;
+    return OK;
+}
+
+SYSCALL_DEFINE(SYS_SYSTEM_CLOCK)
+{
+    *_result = clock_uptime();
     return OK;
 }
 

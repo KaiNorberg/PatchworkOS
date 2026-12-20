@@ -164,7 +164,7 @@ typedef struct list
  */
 #define LIST_CREATE(name) \
     { \
-        .head = {.prev = &(name).head, .next = &(name).head } \
+        .head = {.prev = &(name).head, .next = &(name).head} \
     }
 
 /**

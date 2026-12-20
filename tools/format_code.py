@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIRECTORIES = ("comp", "boot", "kernel", "init", "meta/doxy", "tools")
-EXTENSIONS = {".h", ".c", ".S", ".dox"}
+EXTENSIONS = {".h", ".c"}
 
 def main() -> int:
     formatter = shutil.which("clang-format")

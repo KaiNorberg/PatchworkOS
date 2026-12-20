@@ -92,15 +92,15 @@ typedef struct PACKED
 typedef enum
 {
     ACPI_IRQ_LEVEL_TRIGGERED = 0 << 0, ///< Interrupt is triggered in response to signal in a low state.
-    ACPI_IRQ_EDGE_TRIGGERED =
-        1 << 0,                    ///< Interrupt is triggered in response to a change in signal state from low to high.
+    ACPI_IRQ_EDGE_TRIGGERED = 1
+        << 0,                      ///< Interrupt is triggered in response to a change in signal state from low to high.
     ACPI_IRQ_ACTIVE_HIGH = 0 << 3, ///< This interrupt is sampled with the signal is high, or true.
     ACPI_IRQ_ACTIVE_LOW = 1 << 3,  ///< This interrupt is sampled with the signal is low, or false.
     ACPI_IRQ_SHARED = 0 << 4,      ///< This interrupt is shared with other devices.
     ACPI_IRQ_EXCLUSIVE = 1 << 4,   ///< This interrupt is not shared with other devices.
     ACPI_IRQ_NOT_WAKE_CAPABLE = 0 << 5, ///< This interrupt is not capable of waking the system.
-    ACPI_IRQ_WAKE_CAPABLE =
-        1 << 5, ///< This interrupt is capable of waking the system from a low-power idle state or a system sleep state.
+    ACPI_IRQ_WAKE_CAPABLE = 1
+        << 5, ///< This interrupt is capable of waking the system from a low-power idle state or a system sleep state.
     ACPI_IRQ_RESERVED1 = 1 << 6,
     ACPI_IRQ_RESERVED2 = 1 << 7,
 } acpi_irq_descriptor_info_t;

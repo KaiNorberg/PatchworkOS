@@ -119,9 +119,9 @@ typedef struct
  */
 #define PERCPU_DEFINE(type, name, ...) \
     type PERCPU name; \
-    static const percpu_def_t __attribute__((used, section("._percpu"))) _percpu##name = {.ptr = (percpu_t*)&(name), \
-        .size = sizeof(typeof(*name)), \
-        ##__VA_ARGS__}
+    static const percpu_def_t __attribute__((used, \
+        section( \
+            "._percpu"))) _percpu##name = {.ptr = (percpu_t*)&(name), .size = sizeof(typeof(*name)), ##__VA_ARGS__}
 
 /**
  * @brief Macro to define a percpu variable with a constructor.

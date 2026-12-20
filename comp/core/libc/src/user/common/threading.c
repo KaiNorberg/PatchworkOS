@@ -23,8 +23,8 @@ static bool _thread_insert(_thread_t* thread)
     {
         uint64_t probe = (index + i) % _THREADS_MAX;
         volatile _thread_t* expected = NULL;
-        if (atomic_compare_exchange_strong_explicit(&threads[probe], (_thread_t**)&expected, thread, memory_order_release,
-                memory_order_relaxed))
+        if (atomic_compare_exchange_strong_explicit(&threads[probe], (_thread_t**)&expected, thread,
+                memory_order_release, memory_order_relaxed))
         {
             return false;
         }

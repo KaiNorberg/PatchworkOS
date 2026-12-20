@@ -32,13 +32,15 @@ typedef enum
     SYS_THRD_CURRENT,
     SYS_THRD_SLEEP,
     SYS_THRD_YIELD,
-    SYS_CLOCK,
+    SYS_PROGRAM_CLOCK,
+    SYS_SYSTEM_CLOCK,
     SYS_TIME,
     SYS_UNMAP,
     SYS_PROTECT,
     SYS_FD_DUP,
     SYS_FD_BIND,
     SYS_FD_UNBIND,
+    SYS_FD_PATH,
     SYS_NOTE_SET,
     SYS_NOTE_DONE,
     SYS_ARCH_CTL,
@@ -46,7 +48,6 @@ typedef enum
     SYS_IORING_SETUP,
     SYS_IORING_TEARDOWN,
     SYS_IORING_ENTER,
-    SYS_FD_PATH,
     SYS_TOTAL_AMOUNT
 } syscall_number_t;
 

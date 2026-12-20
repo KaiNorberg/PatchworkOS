@@ -17,7 +17,7 @@ extern "C"
  * query the entry with `stat()` if they need its type.
  *
  * @see https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/dirent.h.html
- * 
+ *
  * @{
  */
 #define DT_UNKNOWN 0
@@ -34,9 +34,9 @@ typedef struct DIR DIR;
 
 struct dirent
 {
-    ino_t d_ino;             ///< File serial number, always `0` as PatchworkOS directory streams only carry names.
-    unsigned char d_type;    ///< Entry type, always `DT_UNKNOWN`.
-    char d_name[MAX_NAME];   ///< Null-terminated name of the entry.
+    ino_t d_ino;           ///< File serial number, always `0` as PatchworkOS directory streams only carry names.
+    unsigned char d_type;  ///< Entry type, always `DT_UNKNOWN`.
+    char d_name[MAX_NAME]; ///< Null-terminated name of the entry.
 };
 
 DIR* opendir(const char* name);
