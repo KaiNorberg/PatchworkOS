@@ -151,7 +151,8 @@ static status_t initrd_load(void)
         case TAR_TYPE_SYMLINK:
         {
             fd_t symlink;
-            status = iowalk(FDCWD, FDROOT, IOFMT("/%s:ps?%s", entry.name, entry.linkname), &symlink);
+            status = iowalk(FDCWD, FDROOT, IOFMT("/%s:ps?target=%s", entry.name, IOESC(entry.linkname)),
+                &symlink);
             if (IS_ERR(status))
             {
                 printf("init: failed to create symlink %s%Y\n", entry.name, status);

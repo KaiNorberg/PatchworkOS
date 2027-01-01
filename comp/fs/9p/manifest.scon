@@ -1,0 +1,6 @@
+(component
+    (description "9P Protocol.")
+    (author "Kai Norberg")
+    (license GPLv3)
+    (module mod/9p.ko)
+)

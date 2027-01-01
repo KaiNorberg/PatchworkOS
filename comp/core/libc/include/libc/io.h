@@ -469,6 +469,43 @@ typedef struct iopoll
         _buffer; \
     })
 
+static inline char* _io_escape_value(const char* value)
+{
+    char* buffer = _thread_get_iofmt();
+    size_t length = 0;
+    for (const char* p = value; *p != '\0'; p++)
+    {
+        if (*p == '\\' || *p == '&' || *p == '=' || *p == ',')
+        {
+            if (length + 1 >= IOFMT_MAX)
+            {
+                abort();
+            }
+            buffer[length++] = '\\';
+        }
+        if (length + 1 >= IOFMT_MAX)
+        {
+            abort();
+        }
+        buffer[length++] = *p;
+    }
+    buffer[length] = '\0';
+    return buffer;
+}
+
+/**
+ * @brief Escapes a string for use as an options value.
+ *
+ * Escapes backslashes, `=`, `&` and `,` with `\`, making the result safe to interpolate as a value or array element in
+ * an options payload.
+ *
+ * @warning Uses the same per-thread ring buffers as `IOFMT()`, up to `IOFMT_BUFFERS_MAX` formats and escapes can be
+ * safely used before the first one is overwritten.
+ *
+ * @warning Will terminate the program if the escaped string is too large.
+ */
+#define IOESC(string) _io_escape_value(string)
+
 #ifndef _IORING_GET
 /**
  * @brief Internal helper to get the I/O ring for the current thread.

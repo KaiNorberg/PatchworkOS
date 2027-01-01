@@ -14,6 +14,7 @@ typedef struct path path_t;
 typedef struct binding binding_t;
 typedef struct dentry dentry_t;
 typedef struct file file_t;
+typedef struct file_table file_table_t;
 
 // clang-format off
 /**
@@ -63,14 +64,24 @@ typedef struct file file_t;
  * ## Payload
  *
  * In addition to flags, a path can contain an optional payload, specified after a `?` at the end of the path. This is
- * used to pass additional data to the kernel for certain operations, for example, the file descriptor to create a
- * hardlink to as an integer when used with the `hardlink` flag.
+ * used to pass additional data to the kernel for certain operations. Payloads use the format described in
+ * @ref kernel_fs_options.
  *
- * For a practical example, we can create a symlink using the path `/path/to/symlink:symlink?/path/to/target`.
+ * The standard link payloads are:
+ *
+ * | Flag        | Payload           | Description                                            |
+ * | :---------- | :---------------- | :----------------------------------------------------- |
+ * | `symlink`   | `target=<path>`   | The target path of the symlink.                        |
+ * | `hardlink`  | `target=<fd>`     | The file descriptor of the file to create a hardlink to. |
+ *
+ * For example, we can create a symlink to `/path/to/target` using the path
+ * `/path/to/symlink:symlink?target=/path/to/target`, and a hardlink to the file on descriptor `3` using
+ * `/path/to/hardlink:hardlink?target=3`. Because payload values are escaped, a symlink target containing `&` or `=`
+ * must escape them as `\&` and `\=`. This can be done automatically by `path_parse_symlink_payload()`.
  *
  * @note The payload itself is not parsed by the path parser, instead it only extracts it and passes it to the vnode
  * being opened as a `NULL`-terminated string, it is then responsible for parsing it and using it as needed. This means
- * that unique filesystems could define their own custom payload formats and semantics.
+ * that unique filesystems could define additional custom payload options and semantics.
  *
  * ## Forbidden Characters
  *
@@ -341,7 +352,48 @@ status_t path_mode_to_string(path_mode_t mode, char* out, uint64_t length, uint6
  * @param maxPerms The maximum allowed permissions.
  * @return An appropriate status value.
  */
-status_t mode_check(path_mode_t* mode, path_mode_t maxPerms);
+status_t path_mode_check(path_mode_t* mode, path_mode_t maxPerms);
+
+/**
+ * @brief Standard hardlink payload.
+ * @struct path_hardlink_payload_t
+ */
+typedef struct path_hardlink_payload
+{
+    file_t* target; ///< The file to link to, takes ownership of a reference.
+} path_hardlink_payload_t;
+
+/**
+ * @brief Standard symlink payload.
+ * @struct path_symlink_payload_t
+ */
+typedef struct path_symlink_payload
+{
+    char target[MAX_PATH]; ///< The decoded target path.
+} path_symlink_payload_t;
+
+/**
+ * @brief Parse a standard hardlink payload.
+ *
+ * The payload must contain a `target=<fd>` option.
+ *
+ * @param payload The payload string.
+ * @param files The file table used to resolve the target descriptor.
+ * @param out Output payload structure, the caller must `UNREF()` the target when done.
+ * @return An appropriate status value.
+ */
+status_t path_parse_hardlink_payload(const char* payload, file_table_t* files, path_hardlink_payload_t* out);
+
+/**
+ * @brief Parse a standard symlink payload.
+ *
+ * The payload must contain a non-empty `target=<path>` option.
+ *
+ * @param payload The payload string.
+ * @param out Output payload structure.
+ * @return An appropriate status value.
+ */
+status_t path_parse_symlink_payload(const char* payload, path_symlink_payload_t* out);
 
 static inline void path_defer_cleanup(path_t** path)
 {

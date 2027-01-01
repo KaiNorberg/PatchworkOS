@@ -85,7 +85,9 @@ static uintmax_t _strtox_main(const char** p, unsigned int base, uintmax_t error
         }
         else
         {
+#ifndef _KERNEL_
             errno = ERANGE;
+#endif
 
             /* TODO: Only if endptr != NULL - but do we really want *another* parameter? */
             /* TODO: Earlier version was missing tolower() here but was not caught by tests */

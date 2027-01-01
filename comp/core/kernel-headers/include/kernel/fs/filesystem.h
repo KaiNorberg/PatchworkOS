@@ -87,34 +87,4 @@ status_t filesystem_unregister(filesystem_t* fs);
  */
 file_volume_t volume_new(void);
 
-/**
- * @brief Helper function for iterating over options passed to a filesystem mount operation.
- *
- * Each helper option is specified as `key=value` pairs, with multiple options separated by `&` characters.
- *
- * @param iter Pointer to the current iterator position. Updated on each call.
- * @param buffer Buffer to store the current option.
- * @param size Size of the buffer.
- * @param key Pointer to store the key of the current option.
- * @param value Pointer to store the value of the current option.
- * @return `true` if an option was found, `false` if no more options are available.
- */
-bool options_next(const char** iter, char* buffer, size_t size, const char** key, char** value);
-
-/**
- * @brief Helper macro for iterating over options passed to a filesystem mount operation.
- *
- * Each helper option is specified as `key=value` pairs, with multiple options separated by `&` characters.
- *
- * @param options The options string.
- * @param key The key variable.
- * @param value The value variable.
- */
-#define OPTIONS_FOR_EACH(options, key, value) \
-    for (struct { \
-             const char* iter; \
-             char buf[256]; \
-         } _state = {(options), {0}}; \
-        options_next(&_state.iter, _state.buf, sizeof(_state.buf), &(key), &(value));)
-
 /** @} */

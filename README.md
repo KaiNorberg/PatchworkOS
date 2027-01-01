@@ -205,7 +205,7 @@ Beyond simple permission flags we have behavior flags such as `:append`, `:paren
 
 The payload of a path is specified after a `?` character, this payload is treated as a raw string and will be passed to the underlying filesystem, allowing it to handle the payload in any way it chooses. However, typically filesystems will expect an options list in the form of key-value pairs separated by `&` characters.
 
-For example, we could create a symlink by walking the path `/my/path/to/source:symlink?/my/path/to/target`.
+For example, we could create a symlink by walking the path `/my/path/to/source:symlink?target=/my/path/to/target`.
 
 Another example is concatfs which is used to concatenate the contents of several directories into a single directory. It expects the targets of the concatenation to be specified in the payload to its clone file, for example `/sys/fs/concatfs/clone?targets=1,2,3,4` where 1, 2, 3 and 4 are file descriptors.
 

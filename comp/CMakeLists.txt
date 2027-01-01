@@ -53,6 +53,8 @@ add_subdirectory(drivers/hpet)
 add_subdirectory(drivers/ps2)
 add_subdirectory(drivers/rtc)
 
+add_subdirectory(fs/9p)
+
 add_subdirectory(ipc/pipe)
 add_subdirectory(ipc/shmem)
 

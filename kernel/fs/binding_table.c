@@ -251,7 +251,7 @@ status_t binding_table_bind(binding_table_t* table, path_t* target, path_t* sour
         return ERR(VFS, INVAL);
     }
 
-    status_t status = mode_check(&mode, source->binding->mode);
+    status_t status = path_mode_check(&mode, source->binding->mode);
     if (IS_ERR(status))
     {
         return status;

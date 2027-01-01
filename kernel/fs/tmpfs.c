@@ -26,7 +26,6 @@
 #include <libc/list.h>
 #include <libc/math.h>
 #include <libc/status.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -430,18 +429,15 @@ static status_t tmpfs_dir_create(irp_t* irp)
     }
     else if (frame->create.mode & PATH_MODE_HARDLINK)
     {
-        fd_t link;
-        if (sscanf(frame->create.payload, "%lld", &link) != 1)
+        path_hardlink_payload_t payload;
+        status_t status = path_parse_hardlink_payload(frame->create.payload, &irp->process->files, &payload);
+        if (IS_ERR(status))
         {
-            return ERR(FS, INVAL);
+            return status;
         }
+        UNREF_DEFER(payload.target);
 
-        file_t* file = file_table_get(&irp->process->files, link);
-        if (file == NULL)
-        {
-            return ERR(FS, INVAL);
-        }
-
+        file_t* file = payload.target;
         if (file->path.dentry->vnode->cls != &regularClass)
         {
             return ERR(FS, INVAL);
@@ -474,20 +470,27 @@ static status_t tmpfs_dir_create(irp_t* irp)
 
     if (frame->create.mode & PATH_MODE_SYMLINK)
     {
-        size_t payloadLen = strlen(frame->create.payload);
-        size_t reqPages = BYTES_TO_PAGES(payloadLen);
+        path_symlink_payload_t payload;
+        status_t status = path_parse_symlink_payload(frame->create.payload, &payload);
+        if (IS_ERR(status))
+        {
+            return status;
+        }
+
+        size_t targetLen = strlen(payload.target);
+        size_t reqPages = BYTES_TO_PAGES(targetLen);
 
         if (reqPages > 0)
         {
-            status_t status = pagevec_resize(&vnode->pages, reqPages);
+            status = pagevec_resize(&vnode->pages, reqPages);
             if (IS_ERR(status))
             {
                 return status;
             }
         }
 
-        vnode->size = payloadLen;
-        pagevec_write(&vnode->pages, 0, frame->create.payload, payloadLen);
+        vnode->size = targetLen;
+        pagevec_write(&vnode->pages, 0, payload.target, targetLen);
     }
 
     dentry_make_positive(target, &vnode->vnode);

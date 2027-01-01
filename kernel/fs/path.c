@@ -7,6 +7,7 @@
 #include <kernel/fs/dentry.h>
 #include <kernel/fs/file.h>
 #include <kernel/fs/file_table.h>
+#include <kernel/fs/options.h>
 #include <kernel/fs/vfs.h>
 #include <kernel/io/irp.h>
 #include <kernel/log/log.h>
@@ -603,7 +604,7 @@ status_t path_walk(irp_t* irp, path_state_t* state, size_t length)
         return status;
     }
 
-    status = mode_check(&state->mode, state->binding->mode);
+    status = path_mode_check(&state->mode, state->binding->mode);
     if (IS_ERR(status))
     {
         path_state_free(state);
@@ -734,7 +735,57 @@ SYSCALL_DEFINE(SYS_FD_PATH, fd_t root, fd_t cwd, char* buffer, size_t length)
     return OK;
 }
 
-status_t mode_check(path_mode_t* mode, path_mode_t maxPerms)
+static const options_desc_t hardlinkPayloadOptions[] = {
+    OPTIONS_DESC(path_hardlink_payload_t, "target", target, FILE),
+};
+
+static const options_desc_t symlinkPayloadOptions[] = {
+    OPTIONS_DESC(path_symlink_payload_t, "target", target, CSTR),
+};
+
+status_t path_parse_hardlink_payload(const char* payload, file_table_t* files, path_hardlink_payload_t* out)
+{
+    if (out == NULL)
+    {
+        return ERR(FS, INVAL);
+    }
+
+    status_t status = OPTIONS_PARSE(payload, hardlinkPayloadOptions, out, files);
+    if (IS_ERR(status))
+    {
+        return status;
+    }
+
+    if (out->target == NULL)
+    {
+        return ERR(FS, INVAL);
+    }
+
+    return OK;
+}
+
+status_t path_parse_symlink_payload(const char* payload, path_symlink_payload_t* out)
+{
+    if (out == NULL)
+    {
+        return ERR(FS, INVAL);
+    }
+
+    status_t status = OPTIONS_PARSE(payload, symlinkPayloadOptions, out, NULL);
+    if (IS_ERR(status))
+    {
+        return status;
+    }
+
+    if (out->target[0] == '\0')
+    {
+        return ERR(FS, INVAL);
+    }
+
+    return OK;
+}
+
+status_t path_mode_check(path_mode_t* mode, path_mode_t maxPerms)
 {
     if (mode == NULL)
     {

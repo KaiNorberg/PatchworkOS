@@ -33,7 +33,7 @@ int rename(const char* oldpath, const char* newpath)
     }
 
     fd_t newfd;
-    status = iowalk(IOPATH(IOFMT("%s:hardlink?%lld", newpath, oldfd)), &newfd);
+    status = iowalk(IOPATH(IOFMT("%s:hardlink?target=%lld", newpath, oldfd)), &newfd);
     if (IS_ERR(status))
     {
         iodrop(oldfd);

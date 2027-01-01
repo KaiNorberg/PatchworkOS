@@ -109,38 +109,3 @@ file_volume_t volume_new(void)
     static _Atomic(file_volume_t) nextId = ATOMIC_VAR_INIT(1);
     return atomic_fetch_add(&nextId, 1);
 }
-
-bool options_next(const char** iter, char* buffer, size_t size, const char** key, char** value)
-{
-    while (*iter != NULL && **iter != '\0')
-    {
-        const char* start = *iter;
-        const char* end = strchr(start, '&');
-        size_t len = end != NULL ? (size_t)(end - start) : strlen(start);
-
-        *iter = end != NULL ? end + 1 : NULL;
-
-        if (len == 0)
-        {
-            continue;
-        }
-        if (len >= size)
-        {
-            continue;
-        }
-
-        memcpy(buffer, start, len);
-        buffer[len] = '\0';
-
-        *key = buffer;
-        *value = strchr(*key, '=');
-
-        if (*value != NULL)
-        {
-            *(*value)++ = '\0';
-            return true;
-        }
-    }
-
-    return false;
-}

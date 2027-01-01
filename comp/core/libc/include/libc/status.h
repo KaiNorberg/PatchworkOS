@@ -68,8 +68,8 @@ typedef uint32_t status_t;
  */
 typedef enum
 {
-    ST_SEV_INFO = 0, ///< Success/Informational.
-    ST_SEV_ERR = 1,  ///< Error.
+    STATUS_SEV_INFO = 0, ///< Success/Informational.
+    STATUS_SEV_ERR = 1,  ///< Error.
 } status_sev_t;
 
 /**
@@ -247,7 +247,7 @@ typedef enum
  * @param _status The status value.
  * @return The severity.
  */
-#define ST_SEV(_status) (((_status) >> 31) & 0x1)
+#define STATUS_SEV(_status) (((_status) >> 31) & 0x1)
 
 /**
  * @brief Extract the source from a status value.
@@ -287,7 +287,7 @@ typedef enum
  * @param _status The status value.
  * @return True if success, false otherwise.
  */
-#define IS_INFO(_status) (ST_SEV(_status) == ST_SEV_INFO)
+#define IS_INFO(_status) (STATUS_SEV(_status) == STATUS_SEV_INFO)
 
 /**
  * @brief Check if a status indicates an error.
@@ -295,7 +295,7 @@ typedef enum
  * @param _status The status value.
  * @return True if error, false otherwise.
  */
-#define IS_ERR(_status) (ST_SEV(_status) == ST_SEV_ERR)
+#define IS_ERR(_status) (STATUS_SEV(_status) == STATUS_SEV_ERR)
 
 /**
  * @brief Check if a status matches a specific code.
@@ -319,10 +319,10 @@ typedef enum
  * @brief Check if a status matches a specific severity.
  *
  * @param _status The status value.
- * @param _sev The severity to check against (without ST_SEV_ prefix).
+ * @param _sev The severity to check against (without STATUS_SEV_ prefix).
  * @return True if match, false otherwise.
  */
-#define IS_SEV(_status, _sev) (ST_SEV(_status) == ST_SEV_##_sev)
+#define IS_SEV(_status, _sev) (STATUS_SEV(_status) == STATUS_SEV_##_sev)
 
 /**
  * @brief Check if a status matches a specific source.
@@ -397,14 +397,14 @@ typedef enum
         do \
         { \
             _retry = (_expr); \
-        } while (ST_SEV(_retry) == (_sev)); \
+        } while (STATUS_SEV(_retry) == (_sev)); \
         _retry; \
     })
 
 /**
  * @brief Status OK constant.
  */
-#define OK STATUS(ST_SEV_INFO, STATUS_SRC_NONE, STATUS_CODE_NONE)
+#define OK STATUS(STATUS_SEV_INFO, STATUS_SRC_NONE, STATUS_CODE_NONE)
 
 /**
  * @brief Create an information status.
@@ -412,7 +412,7 @@ typedef enum
  * @param _source The source of the status (without STATUS_SRC_ prefix).
  * @param _code The code of the status (without STATUS_CODE_ prefix).
  */
-#define INFO(_source, _code) STATUS(ST_SEV_INFO, STATUS_SRC_##_source, STATUS_CODE_##_code)
+#define INFO(_source, _code) STATUS(STATUS_SEV_INFO, STATUS_SRC_##_source, STATUS_CODE_##_code)
 
 /**
  * @brief Create an error status.
@@ -420,7 +420,7 @@ typedef enum
  * @param _source The source of the status (without STATUS_SRC_ prefix).
  * @param _code The code of the status (without STATUS_CODE_ prefix).
  */
-#define ERR(_source, _code) STATUS(ST_SEV_ERR, STATUS_SRC_##_source, STATUS_CODE_##_code)
+#define ERR(_source, _code) STATUS(STATUS_SEV_ERR, STATUS_SRC_##_source, STATUS_CODE_##_code)
 
 /**
  * @brief Convert a status severity to a string.

@@ -18,7 +18,7 @@ extern "C"
 
 #define LLONG_MIN (-__LONG_LONG_MAX__ - 1)
 #define LLONG_MAX __LONG_LONG_MAX__
-#define ULLONG_MAX __LONG_LONG_MAX__ * 2ULL + 1
+#define ULLONG_MAX (__LONG_LONG_MAX__ * 2ULL + 1)
 
 #define CHAR_BIT __CHAR_BIT__
 #define CHAR_MAX __SCHAR_MAX__

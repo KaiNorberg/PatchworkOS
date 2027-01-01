@@ -1,11 +1,12 @@
 #include <kernel/fs/concatfs.h>
 #include <kernel/fs/file.h>
 #include <kernel/fs/filesystem.h>
+#include <kernel/fs/options.h>
 #include <kernel/fs/vnode.h>
 #include <kernel/proc/process.h>
 #include <libc/fs.h>
-#include <stdio.h>
-#include <string.h>
+
+#define CONCATFS_MAX_TARGETS 64
 
 typedef struct
 {
@@ -34,6 +35,16 @@ typedef struct
     concatfs_file_data_t* fileData;
 } concatfs_read_state_t;
 
+typedef struct
+{
+    file_t* targets[CONCATFS_MAX_TARGETS];
+    size_t targetCount;
+} concatfs_options_t;
+
+static const options_desc_t concatfsOptions[] = {
+    OPTIONS_DESC_ARRAY(concatfs_options_t, "targets", targets, targetCount, FILE),
+};
+
 static cache_t vnodeCache =
     CACHE_CREATE(vnodeCache, "concatfs_vnode", sizeof(concatfs_vnode_t), CACHE_LINE, NULL, NULL);
 
@@ -52,17 +63,20 @@ static status_t concatfs_read(irp_t* irp);
 static status_t concatfs_open(irp_t* irp);
 static status_t concatfs_close(irp_t* irp);
 
-static vnode_class_t concatfsClass = {.name = "concatfs",
+static vnode_class_t concatfsClass = {
+    .name = "concatfs",
     .type = FILE_TYPE_DIRECTORY,
     .cache = &vnodeCache,
-    .handlers = {
-        VNODE_DIR_HANDLERS(),
-        [IRP_MJ_LOOKUP] = concatfs_lookup,
-        [IRP_MJ_RECLAIM] = concatfs_reclaim,
-        [IRP_MJ_READ] = concatfs_read,
-        [IRP_MJ_OPEN] = concatfs_open,
-        [IRP_MJ_CLOSE] = concatfs_close,
-    }};
+    .handlers =
+        {
+            VNODE_DIR_HANDLERS(),
+            [IRP_MJ_LOOKUP] = concatfs_lookup,
+            [IRP_MJ_RECLAIM] = concatfs_reclaim,
+            [IRP_MJ_READ] = concatfs_read,
+            [IRP_MJ_OPEN] = concatfs_open,
+            [IRP_MJ_CLOSE] = concatfs_close,
+        },
+};
 
 static concatfs_vnode_t* concatfs_vnode_new(file_volume_t volume, file_number_t number)
 {
@@ -377,71 +391,57 @@ static status_t concatfs_clone_open(irp_t* irp)
         return ERR(FS, EXPECT_FILE);
     }
 
-    concatfs_vnode_t* vnode = concatfs_vnode_new(volume_new(), 0);
-    if (vnode == NULL)
+    concatfs_options_t options;
+    status_t status = OPTIONS_PARSE(frame->open.payload, concatfsOptions, &options, &irp->process->files);
+    if (IS_ERR(status))
     {
-        return ERR(FS, NOMEM);
+        return status;
     }
 
-    dentry_t* root = dentry_new(NULL, NULL, 0);
+    concatfs_vnode_t* vnode = NULL;
+    dentry_t* root = NULL;
+
+    vnode = concatfs_vnode_new(volume_new(), 0);
+    if (vnode == NULL)
+    {
+        status = ERR(FS, NOMEM);
+        goto cleanup;
+    }
+
+    root = dentry_new(NULL, NULL, 0);
     if (root == NULL)
     {
-        UNREF(vnode);
-        return ERR(FS, NOMEM);
+        status = ERR(FS, NOMEM);
+        goto cleanup;
     }
-    UNREF_DEFER(root);
 
     dentry_make_positive(root, &vnode->vnode);
 
-    const char* key;
-    char* value;
-    OPTIONS_FOR_EACH(frame->open.payload, key, value)
+    for (size_t i = 0; i < options.targetCount; i++)
     {
-        if (strcmp(key, "targets") == 0)
+        status = concatfs_vnode_push_target(vnode, options.targets[i]->path.dentry);
+        if (IS_ERR(status))
         {
-            const char* p = value;
-            while (*p != '\0')
-            {
-                fd_t target;
-                if (sscanf(p, "%llu", &target) != 1)
-                {
-                    return ERR(FS, INVAL);
-                }
-
-                file_t* file = file_table_get(&irp->process->files, target);
-                if (file == NULL)
-                {
-                    return ERR(FS, BADFD);
-                }
-                UNREF_DEFER(file);
-
-                status_t status = concatfs_vnode_push_target(vnode, file->path.dentry);
-                if (IS_ERR(status))
-                {
-                    return status;
-                }
-
-                while (*p != '\0' && *p != ',')
-                {
-                    p++;
-                }
-                if (*p == ',')
-                {
-                    p++;
-                }
-                else if (*p != '\0')
-                {
-                    return ERR(FS, INVAL);
-                }
-            }
-        }
-        else
-        {
-            return ERR(FS, INVAL);
+            goto cleanup;
         }
     }
 
-    return file_redirect(frame->file, root);
+    status = file_redirect(frame->file, root);
+
+cleanup:
+    if (root != NULL)
+    {
+        UNREF(root);
+    }
+    if (vnode != NULL)
+    {
+        UNREF(vnode);
+    }
+    for (size_t i = 0; i < options.targetCount; i++)
+    {
+        UNREF(options.targets[i]);
+    }
+    return status;
 }
 
 static vnode_class_t cloneClass = {

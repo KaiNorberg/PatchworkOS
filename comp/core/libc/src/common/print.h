@@ -447,7 +447,7 @@ static inline int _print_format_status(_print_ctx_t* ctx, _print_format_ctx_t* f
         return _print_padding_right(ctx, format, padding);
     }
 
-    status_sev_t sev = ST_SEV(status);
+    status_sev_t sev = STATUS_SEV(status);
     status_src_t src = STATUS_SRC(status);
     status_code_t code = STATUS_CODE(status);
 

@@ -1,13 +1,13 @@
 #include <libc/status.h>
 
 const char* _severityStrings[] = {
-    [ST_SEV_INFO] = "info",
-    [ST_SEV_ERR] = "error",
+    [STATUS_SEV_INFO] = "info",
+    [STATUS_SEV_ERR] = "error",
 };
 
 const char* status_sev_str(status_sev_t sev)
 {
-    if (sev < ST_SEV_INFO || sev > ST_SEV_ERR)
+    if (sev < STATUS_SEV_INFO || sev > STATUS_SEV_ERR)
     {
         return "unknown";
     }

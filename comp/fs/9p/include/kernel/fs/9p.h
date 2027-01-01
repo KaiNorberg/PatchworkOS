@@ -4,12 +4,19 @@
 #include <libc/defs.h>
 
 /**
- * @brief 9P Protocol.
- * @ingroup libc
- * @defgroup libc_9p 9P Protocol
+ * @brief 9P Filesystems.
+ * @defgroup kernel_fs_9p 9P Filesystem
+ * @ingroup kernel_fs
  *
- * The `sys/9p.h` header provides definitions for the 9P protocol, a distributed file system protocol developed by Bell
- * Labs.
+ * This module provides an implementation of the 9P filesystem protocol where the kernel acts as a client to a 9P
+ * server, allowing the 9P server to be mounted as a filesystem within the kernel's VFS.
+ *
+ * The 9p filesystem supports the following options:
+ * - `in`: The file descriptor to read 9P messages from.
+ * - `out`: The file descriptor to write 9P messages to.
+ * - `version`: The 9P protocol version to use, currently only `9P2000` is supported, the default is `9P2000`.
+
+ * @todo Implement the 9P protocol.
  *
  * ## Messages
  *
@@ -24,13 +31,14 @@
  * @note The values specified within square brackets indicate the size of each field in bytes and all multi-byte fields
  * are encoded in little-endian format.
  *
- * @see http://rfc.nop.hu/plan9/rfc9p.pdf for the 9P protocol specification.
+ * @see https://9fans.github.io/plan9port/man/man9/intro.html
  *
  * @{
  */
 
 /**
  * @brief 9P message types.
+ * @enum ninep_msg_type_t
  */
 typedef enum
 {
